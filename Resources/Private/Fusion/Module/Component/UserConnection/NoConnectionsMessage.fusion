@@ -1,0 +1,17 @@
+prototype(SJS.Neos.MCP:Module.Component.UserConnection.NoConnectionsMessage) < prototype(Neos.Fusion:Component) {
+    renderer = afx`
+        <div style="text-align: center; padding: 4em 2em; color: #666;">
+            <p @key="primary" style="font-size: 1.1em; max-width: 500px; margin: 0 auto 1.5em; line-height: 1.6;">
+                Create an AI Connection to let agents access your Neos content.<br />
+                You'll get a secure token that AI tools use to authenticate with the MCP server.
+            </p>
+            <div @key="quickSetup" style="margin-bottom: 1.5em; font-size: 0.9em; color: #888; max-width: 450px; margin-left: auto; margin-right: auto; line-height: 1.8;">
+                <strong>Quick setup:</strong><br />
+                1. Click <em>"Create Connection"</em> and give it a name<br />
+                2. Copy the token that appears<br />
+                3. Add it to your AI tool's MCP config<br />
+                4. Start asking your AI to manage content!
+            </div>
+        </div>
+    `
+}
