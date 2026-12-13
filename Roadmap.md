@@ -6,7 +6,7 @@
 
 ### Re-Evaluate the Connection concept
 
-Renamed from "Agent" to "Connection" — a Connection is a Bearer-Token-based client identity. Future concepts of "doing things on behalf" will be layered on top.
+Renamed from "Agent" to "Connection". A Connection is a Bearer-Token-based client identity. Future concepts of "doing things on behalf" will be layered on top.
 
 In theory "Agents" would be a `Party` themselves with another `Party` (User) linked to it.
 
