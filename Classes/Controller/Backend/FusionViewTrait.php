@@ -10,6 +10,7 @@ use Neos\Flow\Annotations as Flow;
 trait FusionViewTrait
 {
 
+    /** @var array<string,string> */
     #[Flow\InjectConfiguration(path: "modules.view.fusion.pathPatterns")]
     protected array $modulesViewFusionPathsConfiguration;
 

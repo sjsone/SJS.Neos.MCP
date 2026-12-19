@@ -30,10 +30,7 @@ class AdministrationModuleController extends ActionController
     protected PartyRepository $partyRepository;
 
     #[Flow\Inject]
-    /**
-     * @var PersistenceManagerInterface
-     */
-    protected $persistenceManager;
+    protected PersistenceManagerInterface $persistenceManager;
 
     /**
      * List all parties that have MCP connections, with summary counts.
@@ -41,11 +38,13 @@ class AdministrationModuleController extends ActionController
     public function indexAction(): void
     {
         $partyMap = [];
-        $seenPartyIds = [];
 
         foreach ($this->connectionDataRepository->findAll() as $connectionData) {
             $party = $connectionData->getParty();
             $partyId = $this->persistenceManager->getIdentifierByObject($party);
+            if (!\is_string($partyId)) {
+                throw new \UnexpectedValueException('The party persistence identifier must be a string.');
+            }
 
             if (!isset($partyMap[$partyId])) {
                 $partyMap[$partyId] = [
@@ -75,7 +74,7 @@ class AdministrationModuleController extends ActionController
         $this->view->assign('connections', $connections);
     }
 
-    public function newAction(AbstractParty $party = null): void
+    public function newAction(?AbstractParty $party = null): void
     {
         // Only show accounts belonging to the selected party
         $accounts = [];
@@ -89,10 +88,10 @@ class AdministrationModuleController extends ActionController
         $this->view->assign('accounts', $accounts);
     }
 
-    public function createAction(): void
+    public function createAction(string $name): void
     {
         $connection = new ConnectionData();
-        $connection->setName($this->request->getArgument('name'));
+        $connection->setName($name);
         $connection->setToken(\bin2hex(\random_bytes(32)));
         $connection->setSourceIdentifier('neos-backend');
 
@@ -105,6 +104,9 @@ class AdministrationModuleController extends ActionController
         if (!empty($accountIdentifier)) {
             $account = null;
             foreach ($this->accountRepository->findAll() as $candidate) {
+                if (!$candidate instanceof \Neos\Flow\Security\Account) {
+                    throw new \UnexpectedValueException('The account repository returned an invalid account.');
+                }
                 if ($candidate->getAccountIdentifier() === $accountIdentifier) {
                     $account = $candidate;
                     break;
@@ -124,11 +126,7 @@ class AdministrationModuleController extends ActionController
         $this->connectionDataRepository->add($connection);
 
         $redirectParty = $connection->getParty();
-        if ($redirectParty !== null) {
-            $this->redirect('party', null, null, ['party' => $redirectParty]);
-        } else {
-            $this->redirect('index');
-        }
+        $this->redirect('party', null, null, ['party' => $redirectParty]);
     }
 
     public function editAction(ConnectionData $connection): void
@@ -144,9 +142,9 @@ class AdministrationModuleController extends ActionController
         $this->view->assign('accounts', $accounts);
     }
 
-    public function updateAction(ConnectionData $connection): void
+    public function updateAction(ConnectionData $connection, string $name): void
     {
-        $connection->setName($this->request->getArgument('name'));
+        $connection->setName($name);
         $this->connectionDataRepository->update($connection);
 
         $party = $connection->getParty();

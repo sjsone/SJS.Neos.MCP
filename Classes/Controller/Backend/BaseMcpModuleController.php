@@ -20,11 +20,13 @@ class BaseMcpModuleController extends AbstractModuleController
 
     public function indexAction(): void
     {
-        $settings = $this->configurationManager->getConfiguration(
+        $serverSettings = $this->configurationManager->getConfiguration(
             ConfigurationManager::CONFIGURATION_TYPE_SETTINGS,
-            'SJS.Flow.MCP'
-        );
-        $serverSettings = $settings['server'] ?? [];
+            'SJS.Flow.MCP.server'
+        ) ?? [];
+        if (!\is_array($serverSettings)) {
+            throw new \UnexpectedValueException('The MCP server configuration must be an array.');
+        }
 
         $servers = [];
         $featureSets = [];
@@ -33,8 +35,15 @@ class BaseMcpModuleController extends AbstractModuleController
                 continue;
             }
             $serverFeatureSets = [];
-            foreach ($serverConfig['featureSets'] ?? [] as $key => $fs) {
+            $configuredFeatureSets = $serverConfig['featureSets'] ?? [];
+            if (!\is_array($configuredFeatureSets)) {
+                throw new \UnexpectedValueException('MCP featureSets must be an array.');
+            }
+            foreach ($configuredFeatureSets as $key => $fs) {
                 $impl = \is_array($fs) ? ($fs['implementation'] ?? $key) : $fs;
+                if (!\is_string($key) || !\is_string($impl)) {
+                    throw new \UnexpectedValueException('MCP feature sets require string names and implementations.');
+                }
                 $serverFeatureSets[$key] = $impl;
                 $featureSets[$key] = $impl;
             }

@@ -23,11 +23,19 @@ class PersistentConnectionProvider implements ConnectionProviderInterface
      */
     protected function getAllowedSourceIdentifiers(): array
     {
-        $settings = $this->configurationManager->getConfiguration(
+        $identifiers = $this->configurationManager->getConfiguration(
             ConfigurationManager::CONFIGURATION_TYPE_SETTINGS,
-            'SJS.Neos.MCP'
-        );
-        return $settings['PersistentConnectionProvider']['allowedSourceIdentifiers'] ?? ['neos-backend'];
+            'SJS.Neos.MCP.PersistentConnectionProvider.allowedSourceIdentifiers'
+        ) ?? ['neos-backend'];
+        if (!\is_array($identifiers)) {
+            throw new \UnexpectedValueException('allowedSourceIdentifiers must be an array of strings.');
+        }
+        foreach ($identifiers as $identifier) {
+            if (!\is_string($identifier)) {
+                throw new \UnexpectedValueException('allowedSourceIdentifiers must contain only strings.');
+            }
+        }
+        return \array_values($identifiers);
     }
 
     public function getConnectionByTokenAndServerName(string $token, string $serverName): ?Connection

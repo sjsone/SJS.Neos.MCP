@@ -52,10 +52,10 @@ class UserConnectionController extends ActionController
     {
     }
 
-    public function createAction(): void
+    public function createAction(string $name): void
     {
         $connection = new ConnectionData();
-        $connection->setName($this->request->getArgument('name'));
+        $connection->setName($name);
         $connection->setToken(\bin2hex(\random_bytes(32)));
         $connection->setSourceIdentifier('neos-backend');
 
@@ -67,9 +67,12 @@ class UserConnectionController extends ActionController
 
         $connection->setParty($currentUser);
 
-        $accounts = $currentUser->getAccounts();
-        if (\count($accounts) > 0) {
-            $connection->setAccount($accounts[0]);
+        foreach ($currentUser->getAccounts() as $account) {
+            if (!$account instanceof \Neos\Flow\Security\Account) {
+                throw new \UnexpectedValueException('The current user has an invalid account.');
+            }
+            $connection->setAccount($account);
+            break;
         }
 
         $this->connectionDataRepository->add($connection);
@@ -81,9 +84,9 @@ class UserConnectionController extends ActionController
         $this->view->assign('connection', $connection);
     }
 
-    public function updateAction(ConnectionData $connection): void
+    public function updateAction(ConnectionData $connection, string $name): void
     {
-        $connection->setName($this->request->getArgument('name'));
+        $connection->setName($name);
         $this->connectionDataRepository->update($connection);
         $this->redirect('index');
     }

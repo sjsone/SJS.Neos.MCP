@@ -10,10 +10,17 @@ use SJS\Neos\MCP\Domain\Model\ConnectionData;
 
 /**
  * @Flow\Scope("singleton")
- * @extends Repository<ConnectionData>
  */
 class ConnectionDataRepository extends Repository
 {
+    /** @return \Neos\Flow\Persistence\QueryResultInterface<ConnectionData> */
+    public function findAll(): \Neos\Flow\Persistence\QueryResultInterface
+    {
+        /** @var \Neos\Flow\Persistence\QueryResultInterface<ConnectionData> $result */
+        $result = parent::findAll();
+        return $result;
+    }
+
     /**
      * @return \Neos\Flow\Persistence\QueryResultInterface<ConnectionData>
      */

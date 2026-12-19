@@ -56,7 +56,7 @@ class WorkspaceArgumentService
                 WorkspaceOperation::Read => $permission->read,
                 WorkspaceOperation::InspectChanges => !$workspace->isRootWorkspace() && $permission->read,
                 WorkspaceOperation::Write => !$workspace->isRootWorkspace() && $permission->write,
-                WorkspaceOperation::Publish => !$workspace->isRootWorkspace() && $permission->write && ($basePermission?->write ?? false),
+                WorkspaceOperation::Publish => !$workspace->isRootWorkspace() && $permission->write && ($basePermission->write ?? false),
                 WorkspaceOperation::Delete => !$workspace->isRootWorkspace() && $permission->manage && $workspaces->getDependantWorkspaces($workspace->workspaceName)->isEmpty(),
             };
             if ($allowed) {
